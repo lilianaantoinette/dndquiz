@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which D&amp;D Character Are You?</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a1245;--panel:#3b1d63;--pink:#ff6ec7;--purple:#7b2cbf;--teal:#2ec4b6;--yellow:#ffd93d;--brown:#8b5a2b;--ink:#fff4dc;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Press Start 2P',ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;background-image:linear-gradient(var(--panel) 1px,transparent 1px),linear-gradient(90deg,var(--panel) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:720px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:clamp(16px,4.5vw,26px);line-height:1.5;color:var(--yellow);text-shadow:4px 4px 0 var(--purple);margin:10px 0 18px;text-align:center}
+.box{background:var(--panel);border:4px solid var(--ink);box-shadow:6px 6px 0 #14082a;padding:18px;margin-bottom:18px}
+.box.teal{border-color:var(--teal)}
+p{margin:0 0 14px}
+.btn{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--purple);border:4px solid var(--ink);padding:12px 14px;margin:0 0 12px;cursor:pointer;box-shadow:4px 4px 0 #14082a}
+.btn:hover,.btn:focus-visible{background:var(--pink);color:#2a1245;outline:none}
+.btn:focus-visible{outline:4px solid var(--yellow)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14082a}
+.btn.go{background:var(--yellow);color:#2a1245;text-align:center;font-size:14px}
+.btn.go:hover{background:var(--teal)}
+.prog{height:20px;border:4px solid var(--ink);background:#14082a;margin-bottom:14px}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--teal) 0 10px,#1f8a80 10px 12px);width:0;transition:width .3s steps(6)}
+.q{color:var(--yellow);font-size:13px;line-height:1.9}
+.cnt{color:var(--teal);margin-bottom:10px}
+.hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:center}
+.sprite{background:var(--teal);border:4px solid var(--ink);padding:8px;width:176px;height:176px;box-shadow:6px 6px 0 #14082a}
+.sprite svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.name{color:var(--pink);font-size:clamp(13px,3.6vw,18px);line-height:1.6;margin:0 0 8px;text-shadow:3px 3px 0 #14082a}
+.bg{color:var(--yellow)}
+.stat{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.stat b{width:42px;color:var(--yellow);font-weight:400}
+.bar{flex:1;height:20px;border:3px solid var(--ink);background:#14082a;position:relative}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--pink) 0 8px,#c04a9b 8px 10px)}
+.stat span{width:26px;text-align:right}
+.hidden{display:none}
+.tiny{font-size:10px;color:#d9c3f5}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style></head><body><main>
+<h1>WHICH D&amp;D CHARACTER ARE YOU?</h1>
+
+<div id="start" class="box">
+<p>Answer 30 quick questions to find your fantasy hero: a species, a class and a background, plus your six ability scores.</p>
+<p class="tiny">No D&amp;D experience needed. Pick the answer that feels most like you.</p>
+<button class="btn go" id="go">PRESS START</button>
+</div>
+
+<div id="quiz" class="hidden">
+<div class="prog"><i id="pb"></i></div>
+<div class="box teal"><div class="cnt" id="cnt"></div><div class="q" id="q"></div></div>
+<div id="ans"></div>
+</div>
+
+<div id="res" class="hidden">
+<div class="box"><div class="hero"><div class="sprite" id="spr"></div>
+<div style="flex:1;min-width:200px"><div class="tiny">YOU ARE…</div><h2 class="name" id="nm"></h2><p class="bg" id="bgl"></p></div></div></div>
+<div class="box teal"><p id="desc"></p><p class="tiny" id="bgd" style="margin:0"></p></div>
+<div class="box" id="stats"></div>
+<button class="btn go" id="again">PLAY AGAIN</button>
+</div>
+</main>
+<script>
+const SP={aa:'Aasimar',dg:'Dragonborn',dw:'Dwarf',el:'Elf',gn:'Gnome',go:'Goliath',ha:'Halfling',hu:'Human',or:'Orc',ti:'Tiefling'};
+const CL={fi:'Fighter',ro:'Rogue',wi:'Wizard',so:'Sorcerer',ra:'Ranger',dr:'Druid',ba:'Bard',cl:'Cleric',wa:'Warlock'};
+const BG={aco:'Acolyte',art:'Artisan',cha:'Charlatan',cri:'Criminal',ent:'Entertainer',far:'Farmer',gua:'Guard',gui:'Guide',her:'Hermit',mer:'Merchant',nob:'Noble',sag:'Sage',sai:'Sailor',scr:'Scribe',sol:'Soldier',way:'Wayfarer'};
+const CD={fi:'Fighters are masters of weapons and armor. You’re tough, dependable and great at being the front line.',ro:'Rogues are quick, sneaky and clever. You find traps, pick locks and strike where it hurts.',wi:'Wizards learn magic through study. You have a spellbook full of tricks and a plan for everything.',so:'Sorcerers are born with magic in their veins. Your spells come from instinct and raw charisma.',ra:'Rangers are wilderness trackers and sharp-eyed archers. You’re at home far from any road.',dr:'Druids draw on nature’s power. You heal, call storms and can even take the shape of animals.',ba:'Bards weave magic through music and words. You inspire friends and charm just about anyone.',cl:'Clerics channel divine power. You heal allies, protect the party and smite foes with holy might.',wa:'Warlocks gain magic from a pact with a mysterious patron. Your power is strange, bold and a little risky.'};
+const BD={aco:'raised in service to a temple',art:'with a craftsperson’s skilled hands',cha:'with a talent for a convincing story',cri:'who knows the shadows of the city',ent:'who loves a spotlight',far:'from honest fields and hard work',gua:'trained to keep the watch',gui:'who leads travelers through wild lands',her:'who found wisdom in solitude',mer:'with a keen eye for a good deal',nob:'raised with privilege and expectations',sag:'who has read every book in reach',sai:'with sea legs and salty stories',scr:'with neat handwriting and sharper memory',sol:'with military discipline',way:'who has walked a thousand roads'};
+const CP={fi:'S',ro:'D',wi:'I',so:'H',ra:'D',dr:'W',ba:'H',cl:'W',wa:'H'};
+const ST=[['S','STR'],['D','DEX'],['C','CON'],['I','INT'],['W','WIS'],['H','CHA']];
+// each answer: "text|tags". Tags: class/species/background codes, plus S D C I W H = ability points
+const Q=[
+["A tavern door creaks open. You…",["Grab a corner seat and watch the room|ro ra D W cri","Hop on a table and start a song|ba H ent","Ask the barkeep about local rumors|wa I H way mer","Sit by the fire and polish my gear|art C sol"]],
+["Pick your ideal weapon.",["A big, sturdy sword|fi S sol","Hidden daggers|ro D cri","My brain and a spellbook|wi I sag","A bow and a steady eye|ra D W"]],
+["A dragon swoops down! You…",["Draw steel and charge|fi S C sol","Pray for a miracle|cl W aco","Quietly pocket some treasure|ro D cha","Try to make friends with it|dr ba W H gui"]],
+["Where would you spend a free day?",["Deep in a forest|ra dr W gui","In a busy market|ba H mer","In a quiet library|wi I sag scr","At sea, with salt on the wind|sai C way"]],
+["Your friends would say you’re…",["Loyal and steady|fi cl C W gua far","Charming and loud|so ba H","Curious and clever|wi I art","Mysterious and quiet|wa her I W wi"]],
+["You find a locked chest.",["Pick the lock|ro D cri","Smash it open|fi S","Cast a spell to try and open it|so wa H I cha","Check it for traps first|art I W scr wi"]],
+["A rival sneers at you. You…",["Challenge them to a duel|fi S nob","Confront them wittily in public|ba H ent","Quietly gather their secrets|wa ro I D cha","Ignore them and keep walking|her W C"]],
+["Which homeland feels most like home?",["Stone halls deep in the mountains|dw go","Ancient, moonlit forests|el gn","Snug villages and green hills|ha","Crowded cities full of every kind of folk|hu ti"]],
+["Where does your strength come from?",["Training and grit|fi S C sol","Study and practice|wi I sag scr art","A bond with something greater|cl wa dr so W H","Hard work, one day at a time|far art C"]],
+["Which natural gift would you pick?",["Breathe fire, frost or lightning|dg","Glow with a touch of heavenly light|aa","Be towering and incredibly strong|go or","Slip out of danger with lucky timing|ha"]],
+["You’re shipwrecked! You…",["Build a raft from the wreckage|ra C W sai","Give a rousing speech to the crew|ba so H nob","Search every pocket for loot|ro D cri way","Tie the ropes and fix the hull|sai art C"]],
+["A stranger is wounded.",["Heal them with a prayer or magic|cl dr W aco wi so wa","Bandage them the old-fashioned way|fi ra C gua","Ask what they’ll pay|ro H mer cha","Call for a guard to help|gua sol H"]],
+["You…",["Are a proud member of an ancient clan|dg dw go","Carry a mysterious inner light|aa","Tend to intimidate people at first|ti or go","Like to blend in|hu"]],
+["Pick your armor.",["Heavy plate|fi cl S C art","Light leathers|ro ra D","Fancy robes|wi so I H nob","Whatever fits in my pack|way gui D"]],
+["Choose a hobby.",["Crafting or building|art I","Gardening|far dr W","Writing stories|scr ba sag I H wi","Sailing or exploring|sai way ra D"]],
+["The group needs a plan. You…",["Take the lead|fi nob H S","Research it first|wi sag I scr","Scout ahead|ra ro gui D","Make sure everyone is fed and rested|cl far W"]],
+["How do you feel about rules?",["Follow them|gua cl sol W C","Bend them|ro ba cri D H","Write my own|so wa cha H","Think morality is more important|cl aco W"]],
+["You hear spooky noises downstairs.",["Go investigate, but try to avoid being seen|ra D W","Ready a spell and a light|wi cl I","Wait for someone braver to investigate|ba H D","Swing a weapon at the dark|fi C S"]],
+["How long would you like to live?",["Centuries, with time to learn everything|el","A few hundred years, to build great things|dw gn","A normal life, so I make every day count|hu ha","A short but exciting life|or dg"]],
+["Which of these sounds cool?",["Pointed ears and grace|el","Horns, a tail and glowing eyes|ti","Scales and a breath weapon|dg","Tusks, broad shoulders and endurance|or","Radiant wings and a heavenly glow|aa","A towering frame and mountain strength|go","A sturdy build and a magnificent beard|dw","A tiny frame and lucky timing|ha","A curious mind and a knack for tinkering|gn","Adaptable and always ambitious|hu"]],
+["A villager asks for help.",["Of course, gladly|cl aco W H far","How much are they willing to pay|mer ro H","Sure, if it involves travel|ra gui way W","I’ll bring my sword along|fi sol gua S"]],
+["I think magic comes from…",["An innate ability|so H","A higher power|wa H cl","Spells anyone can learn|wi sag I","A creative or artistic force|ba ent H"]],
+["Pick a fighting style.",["Face forward|fi S C","Strike from the shadows|ro D","Fire from far away|ra wi D I","Heal and shield my allies|cl aco W C"]],
+["What size would you like to be?",["Small and nimble|ha gn","Short and sturdy|dw","Average, able to blend in anywhere|hu aa ti el","Towering over the crowd|go dg or el"]],
+["Choose a treasure.",["An ancient book|sag scr wi I","A pile of gold|mer cri ro H","A magic sword|fi nob S art","A map to a hidden place|ra gui way W"]],
+["What kind of teammate are you?",["Loud hero|fi ba S H","Quiet helper|cl dr W her scr","Chaotic wildcard|so wa H","Planner with a color-coded list|wi scr sag I"]],
+["How do you relate to gods and fiends?",["Blessed by something radiant|aa","Touched by something dark, but I’m my own person|ti","I respect the old gods and ancestors|dw go dg dr","I don’t think about it much|hu ha gn el"]],
+["What reputation would you like?",["Honor and loyalty to my clan|dw or dg go","Clever inventor|gn","Wise and elegant|el aa","Underestimated, then surprising everyone|ha hu"]],
+["Your motto?",["Protect the weak|cl fi gua W C","Knowledge is power|wi sag I scr","Live a little|ba ro H D","Earn my keep and leave a legacy|mer nob H"]],
+["Your adventure goal?",["Glory|fi so nob H S","Answers|wi wa sag I","A home worth saving|dr ra cl far W","Fortune, whatever the cost|ro mer cri D H"]]
+];
+const $=id=>document.getElementById(id);
+let i,sc;
+function show(id){['start','quiz','res'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function start(){i=0;sc={};show('quiz');ask()}
+function ask(){
+  const [q,a]=Q[i];
+  $('cnt').textContent='QUESTION '+(i+1)+' / '+Q.length;
+  $('q').textContent=q;
+  $('pb').style.width=(i/Q.length*100)+'%';
+  const box=$('ans');box.innerHTML='';
+  a.forEach(s=>{const[t,g]=s.split('|');const b=document.createElement('button');b.className='btn';b.textContent='▶ '+t;
+    b.onclick=()=>{g.split(' ').forEach(k=>sc[k]=(sc[k]||0)+1);i++;i<Q.length?ask():finish()};box.appendChild(b)});
+}
+function pickTop(map){let best,bv=-1;for(const k in map){const v=sc[k]||0;if(v>bv){bv=v;best=k}}return best}
+function finish(){
+  const c=pickTop(CL),s=pickTop(SP),b=pickTop(BG);
+  const raw=ST.map(([k])=>sc[k]||0),mx=Math.max(...raw,1);
+  const vals=ST.map(([k],n)=>Math.min(20,8+Math.round(8*raw[n]/mx)+(CP[c]===k?2:0)));
+  $('pb').style.width='100%';
+  $('nm').textContent=SP[s]+' '+CL[c];
+  $('bgl').textContent='Background: '+BG[b];
+  $('desc').textContent=CD[c];
+  $('bgd').textContent='A '+SP[s].toLowerCase()+' '+BD[b]+'.';
+  $('spr').innerHTML=sprite(c,s);
+  $('stats').innerHTML=ST.map(([k,n],j)=>'<div class="stat"><b>'+n+'</b><div class="bar"><i style="width:'+(vals[j]/20*100)+'%"></i></div><span>'+vals[j]+'</span></div>').join('');
+  show('res');
+}
+function sprite(c,s){
+  const SK={aa:'#ffe0b8',dg:'#2ec4b6',dw:'#e0a373',el:'#f6d6b0',gn:'#f0b88a',go:'#b9a7c9',ha:'#f5c9a0',hu:'#e8b88a',or:'#7fb069',ti:'#c0509a'}[s];
+  const RB={fi:'#8b5a2b',ro:'#3b2060',wi:'#7b2cbf',so:'#ff6ec7',ra:'#1f8a80',dr:'#3f9b5a',ba:'#ffd93d',cl:'#fff4dc',wa:'#4a1a73'}[c];
+  const D='#2a1245',BR='#8b5a2b',Y='#ffd93d',P='#ff6ec7',T='#2ec4b6';
+  let o='';const r=(x,y,w,h,f)=>{o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'};
+  r(5,14,2,3,D);r(9,14,2,3,D);r(5,17,2,1,BR);r(9,17,2,1,BR);          // legs+boots
+  r(4,8,8,6,RB);r(3,8,1,5,RB);r(12,8,1,5,RB);r(4,12,8,1,BR);          // body, arms, belt
+  r(3,13,1,1,SK);r(12,13,1,1,SK);
+  r(5,3,6,5,SK);r(6,5,1,1,D);r(9,5,1,1,D);r(7,7,2,1,D);               // head, face
+  // species
+  if(s=='el'){r(4,4,1,1,SK);r(11,4,1,1,SK);r(3,3,1,1,SK);r(12,3,1,1,SK)}
+  if(s=='ti'){r(5,1,1,2,Y);r(10,1,1,2,Y);r(4,0,1,1,Y);r(11,0,1,1,Y)}
+  if(s=='dg'){r(7,6,2,2,'#1f8a80');r(4,3,1,3,'#1f8a80');r(11,3,1,3,'#1f8a80');r(5,2,1,1,Y);r(10,2,1,1,Y)}
+  if(s=='dw'){r(5,7,6,3,BR);r(7,7,2,1,D)}
+  if(s=='or'){r(6,7,1,1,'#fff');r(9,7,1,1,'#fff')}
+  if(s=='go'){r(5,3,1,1,'#fff');r(10,3,1,1,'#fff');r(5,6,1,1,'#fff');r(10,6,1,1,'#fff')}
+  if(s=='aa'){r(5,0,6,1,Y);r(4,1,1,1,Y);r(11,1,1,1,Y)}
+  if(s=='gn'){r(7,6,2,1,'#e08a6a')}
+  if(s=='ha'){r(4,3,1,2,BR);r(11,3,1,2,BR);r(5,16,2,2,SK);r(9,16,2,2,SK)}
+  if(s=='hu'){r(5,2,6,1,BR);r(5,3,1,1,BR);r(10,3,1,1,BR)}
+  // headgear
+  if(c=='wi'){r(4,2,8,1,RB);r(6,0,4,2,RB);r(7,0,2,1,Y)}
+  if(c=='ro'||c=='wa'){r(5,2,6,1,RB);r(4,3,1,4,RB);r(11,3,1,4,RB)}
+  if(c=='fi'){r(5,2,6,2,'#c9c9d6');r(7,1,2,1,P)}
+  if(c=='ra'||c=='dr'){r(5,2,6,1,RB);r(10,1,2,1,T)}
+  if(c=='ba'){r(5,2,6,1,RB);r(10,0,1,2,P)}
+  if(c=='cl'){r(5,2,6,1,Y)}
+  if(c=='so'){r(5,2,6,2,P);r(4,3,1,3,P);r(11,3,1,3,P)}
+  // item
+  if(c=='fi'){r(13,3,1,8,'#e8e8f0');r(12,11,3,1,Y);r(13,12,1,2,BR)}
+  if(c=='ro'){r(13,8,1,4,'#e8e8f0');r(12,12,3,1,BR)}
+  if(c=='wi'){r(13,2,1,12,BR);r(12,0,3,3,P)}
+  if(c=='so'){r(12,6,3,3,T);r(13,7,1,1,'#fff')}
+  if(c=='ra'){r(13,3,1,10,BR);r(14,4,1,1,BR);r(14,12,1,1,BR);r(15,5,1,7,'#fff4dc')}
+  if(c=='dr'){r(13,3,1,11,BR);r(12,1,3,2,T);r(11,2,1,1,T)}
+  if(c=='ba'){r(12,9,3,3,Y);r(13,5,1,4,BR);r(13,10,1,1,D)}
+  if(c=='cl'){r(13,6,1,7,BR);r(12,3,3,3,Y);r(13,4,1,1,P)}
+  if(c=='wa'){r(12,8,3,4,'#7b2cbf');r(13,9,1,1,Y)}
+  return '<svg viewBox="0 0 16 18" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'+o+'</svg>';
+}
+$('go').onclick=start;$('again').onclick=()=>{show('start')};
+</script></body></html>
